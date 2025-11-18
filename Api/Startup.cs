@@ -12,7 +12,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using HostedServices = Microsoft.Extensions.Hosting;
 using Api.Services;
-using Confluent.Kafka;
+using Azure.Messaging.ServiceBus;
+using System;
 
 namespace Api
 {
@@ -31,13 +32,13 @@ namespace Api
             services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
             services.AddSingleton<HostedServices.IHostedService, ProcessOrdersService>();
             
-            var producerConfig = new ProducerConfig();
-            var consumerConfig = new ConsumerConfig();
+            var producerConfig = new ServiceBusClient("your-connection-string-here");
+            var consumerConfig = new ServiceBusClient("your-connection-string-here");
             Configuration.Bind("producer",producerConfig);
             Configuration.Bind("consumer",consumerConfig);
 
-            services.AddSingleton<ProducerConfig>(producerConfig);
-            services.AddSingleton<ConsumerConfig>(consumerConfig);
+            services.AddSingleton<ServiceBusClient>(producerConfig);
+            services.AddSingleton<ServiceBusClient>(producerConfig);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

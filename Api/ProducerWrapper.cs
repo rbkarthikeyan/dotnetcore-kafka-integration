@@ -1,6 +1,7 @@
 namespace Api
 {
-    using Confluent.Kafka;
+    using Azure.Messaging.ServiceBus;
+using System;
     using System;
     using System.Threading;
     using System.Threading.Tasks;
@@ -8,26 +9,23 @@ namespace Api
     public class ProducerWrapper
     {
         private string _topicName;
-        private Producer<string,string> _producer;
-        private ProducerConfig _config;
+        private ServiceBusSender _producer;
+        private ServiceBusClient _config;
         private static readonly Random rand = new Random();
 
-        public ProducerWrapper(ProducerConfig config,string topicName)
+        public ProducerWrapper(ServiceBusClient config,string topicName)
         {
             this._topicName = topicName;
             this._config = config;
-            this._producer = new Producer<string,string>(this._config);
-            this._producer.OnError += (_,e)=>{
-                Console.WriteLine("Exception:"+e);
-            };
+            this._producer = this._config.CreateSender(this._topicName);
         }
         public async Task writeMessage(string message){
-            var dr = await this._producer.ProduceAsync(this._topicName, new Message<string, string>()
+            await this._producer.SendMessageAsync(new ServiceBusMessage()
                         {
-                            Key = rand.Next(5).ToString(),
-                            Value = message
+                            Body = BinaryData.FromString(message),
+                            MessageId = rand.Next(5).ToString()
                         });
-            Console.WriteLine($"KAFKA => Delivered '{dr.Value}' to '{dr.TopicPartitionOffset}'");
+            Console.WriteLine($"ServiceBus => Message sent successfully");
             return;
         }
     }

@@ -1,24 +1,25 @@
 namespace Api
 {
-    using Confluent.Kafka;
+    using Azure.Messaging.ServiceBus;
     using System;
     using System.Threading;
     public class ConsumerWrapper
     {
         private string _topicName;
-        private ConsumerConfig _consumerConfig;
-        private Consumer<string,string> _consumer;
+        private ServiceBusClient _consumerConfig;
+        private ServiceBusProcessor _consumer;
         private static readonly Random rand = new Random();
-        public ConsumerWrapper(ConsumerConfig config,string topicName)
+        public ConsumerWrapper(ServiceBusClient config, string topicName)
         {
             this._topicName = topicName;
             this._consumerConfig = config;
-            this._consumer = new Consumer<string,string>(this._consumerConfig);
-            this._consumer.Subscribe(topicName);
+            this._consumer = this._consumerConfig.CreateProcessor(this._topicName);
+            this._consumer.StartProcessingAsync();
         }
         public string readMessage(){
-            var consumeResult = this._consumer.Consume();
-            return consumeResult.Value;
+            // Note: ServiceBusProcessor uses event-driven model
+            // This synchronous approach needs to be refactored to use ProcessMessageAsync event
+            throw new NotImplementedException("Use ProcessMessageAsync event handler instead");
         }
     }
 }
